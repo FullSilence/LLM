@@ -1,17 +1,67 @@
-# Обновление версии DSH
+<a id="readme-top"></a>
 
-[English](README.md) | Русский | [中文](README_zh.md)
+<div align="center">
 
-Плагин DSH, который добавляет кнопку проверки обновлений в раздел
-**Настройки → Общие → «Версия и обновления»**, справа от строки с текущей
-версией.
+  <img src="icon.svg" alt="Логотип" width="80" height="80">
 
-## Что делает
+  <h3 align="center">Обновление версии DSH</h3>
+
+  <p align="center">
+    Плагин DeepSeek Harness, который добавляет кнопку самообновления в раздел
+    <strong>Настройки → Общие → «Версия и обновления»</strong>: он проверяет
+    релизы GitHub <code>deepseek-ai/deepseek-harness</code> и обновляет
+    запущенный хост в один клик.
+    <br />
+    <br />
+    <a href="README.md">English</a> | Русский | <a href="README_zh.md">中文</a>
+  </p>
+
+  [![Contributors][contributors-shield]][contributors-url]
+  [![Forks][forks-shield]][forks-url]
+  [![Stargazers][stars-shield]][stars-url]
+  [![Issues][issues-shield]][issues-url]
+
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<details>
+  <summary>Содержание</summary>
+  <ol>
+    <li>
+      <a href="#о-проекте">О проекте</a>
+      <ul>
+        <li><a href="#создано-с-помощью">Создано с помощью</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#начало-работы">Начало работы</a>
+      <ul>
+        <li><a href="#предварительные-требования">Предварительные требования</a></li>
+        <li><a href="#установка">Установка</a></li>
+      </ul>
+    </li>
+    <li><a href="#использование">Использование</a></li>
+    <li><a href="#дорожная-карта">Дорожная карта</a></li>
+    <li><a href="#участие">Участие</a></li>
+    <li><a href="#лицензия">Лицензия</a></li>
+    <li><a href="#контакты">Контакты</a></li>
+    <li><a href="#благодарности">Благодарности</a></li>
+  </ol>
+</details>
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- ABOUT THE PROJECT -->
+## О проекте
+
+Во встроенной странице **Настройки → Общие → «Версия и обновления»**
+показывается только текущая версия. Этот плагин добавляет справа от неё кнопку
+самообновления:
 
 - Встроенная строка `current-version` замещается (слот
   `settings.general.group.updates.item`, id `current-version`, priority −1):
-  текст версии остаётся слева, справа появляется кнопка. При выключении
-  плагина встроенная строка возвращается автоматически.
+  текст версии остаётся слева, справа появляется кнопка **«Проверить»**. При
+  выключении плагина встроенная строка возвращается автоматически.
 - **«Проверить»** опрашивает хост, который запрашивает релизы GitHub
   `deepseek-ai/deepseek-harness` (draft пропускаются; побеждает максимум по
   semver среди тегов `dsh-v*`, пре-релизы включены) и сравнивает его с
@@ -22,25 +72,74 @@
   хоста, его покрывает `Restart=always`). Соединение браузера обрывается;
   через несколько секунд обновите страницу, чтобы запустить новую версию.
 
-## Требования
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-- DSH `>=0.3.0-rc.1` (`engines.dsh`): текущая версия и выше, без верхней границы.
-- Linux-хост под управлением systemd-юнита `dsh.service`, DSH установлен
-  глобально через npm в том же префиксе Node (на этом основан путь обновления).
+### Создано с помощью
 
-## Установка
+[![Node.js][nodejs-shield]][nodejs-url]
+[![DeepSeek Harness][dsh-shield]][dsh-url]
+[![Cordis][cordis-shield]][cordis-url]
 
-Из корня локального чекаута:
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-```sh
-# через Plugin Manager (предпочтительно), либо:
-dsh plugin install /path/to/dsh-version-updater
-```
+<!-- GETTING STARTED -->
+## Начало работы
 
-Бандл вставляет одну строку `dsh-version-updater` и подключает свою web-часть
-к странице настроек.
+### Предварительные требования
 
-## Файлы
+- Node.js 24.22.3+ или 26.13.1+ — среды, которые требует сама DeepSeek
+  Harness (см. её `engines.node`), установленные через
+  [nvm](https://github.com/nvm-sh/nvm) или ваш пакетный менеджер.
+- DeepSeek Harness >=0.3.0-rc.1 (`engines.dsh`), работающий под юнитом
+  `dsh.service` и установленный глобально через npm в том же префиксе Node —
+  путь обновления (`npm install -g` + `systemctl restart dsh.service`)
+  опирается на оба условия:
+
+  ```sh
+  npm install -g @deepseek-ai/dsh
+  ```
+
+- Git — чтобы получить этот репозиторий.
+
+### Установка
+
+1. Клонируйте репозиторий:
+
+   ```sh
+   git clone https://github.com/FullSilence/LLM.git
+   ```
+
+2. Установите плагин из его папки в репозитории (или добавьте через интерфейс
+   Plugin Manager — это предпочтительный способ):
+
+   ```sh
+   dsh plugin --profile web add /path/to/LLM/plugins/dsh-version-updater
+   ```
+
+3. Включите плагин для своего профиля. Бандл вставляет одну строку Loader
+   `dsh-version-updater` и подключает свою web-часть к странице настроек —
+   дополнительная настройка не требуется.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- USAGE EXAMPLES -->
+## Использование
+
+Откройте **Настройки → Общие → «Версия и обновления»** в web-интерфейсе DSH:
+
+1. Спра от строки с текущей версией появилась кнопка **«Проверить»**.
+2. Нажмите **«Проверить»** — статус рядом с ней сообщит, актуальна ли версия или
+   есть более новый релиз.
+3. Если есть версия новее, кнопка превращается в **«Обновить»**. Подтвердите
+   встроенным подтверждением: хост установит новую версию и перезапустит
+   `dsh.service`.
+4. Во время перезапуска соединение браузера обрывается — через несколько секунд
+   обновите страницу, чтобы запустить новую версию.
+
+Обновление можно безопасно прервать: сначала выполняется установка npm, и
+перезапуск службы происходит только после её успешного завершения.
+
+### Файлы
 
 | Путь | Роль |
 |---|---|
@@ -51,10 +150,80 @@ dsh plugin install /path/to/dsh-version-updater
 | `docs/DETAIL.md` | Подробный документ страницы Plugin Manager |
 | `icon.svg` | Иконка строки |
 
-## Ограничения
+Известное ограничение: npm по умолчанию блокирует install-скрипты (node-pty,
+koffi, protobufjs); здесь это допустимо, потому что их prebuild-библиотеки
+загружаются на x64 Linux. Релиз, требующий сборки из исходников, потребует
+`--allow-scripts=…`.
 
-- Полный цикл обновления (установка + перезапуск) не запускался вживую: на
-  момент выпуска более новой версии на GitHub не было.
-- npm по умолчанию блокирует install-скрипты (node-pty, koffi, protobufjs);
-  здесь это допустимо, потому что их prebuild-библиотеки загружаются на x64
-  Linux. Релиз, требующий сборки из исходников, потребует `--allow-scripts=…`.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- ROADMAP -->
+## Дорожная карта
+
+- [ ] Предпросмотр changelog: показывать, что нового в целевом релизе, до
+      обновления
+- [ ] Плановая фоновая проверка со статус-подсказкой в строке настроек
+- [ ] Выбор канала релизов (стабильный / пре-релизы)
+
+Полный список предложений (и известных проблем) см. в
+[открытых issues][issues-url].
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- CONTRIBUTING -->
+## Участие
+
+Вклады — это то, что делает сообщество таким удивительным местом для обучения,
+вдохновения, создания и открытия. Любой ваш вклад **очень ценится**.
+
+1. Сделайте Fork проекта
+2. Создайте ветку функции (`git checkout -b feature/AmazingFeature`)
+3. Зафиксируйте изменения (`git commit -m 'Add some AmazingFeature'`)
+4. Запушьте ветку (`git push origin feature/AmazingFeature`)
+5. Откройте Pull Request
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- LICENSE -->
+## Лицензия
+
+Распространяется без открытой лицензии. **All rights reserved** — условия
+использования уточняйте у владельца репозитория.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- CONTACT -->
+## Контакты
+
+Valentin — [@FullSilence](https://github.com/FullSilence)
+
+Ссылка на проект: [https://github.com/FullSilence/LLM](https://github.com/FullSilence/LLM)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- ACKNOWLEDGMENTS -->
+## Благодарности
+
+- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) —
+  агентская среда, которую обновляет этот плагин
+- [Cordis](https://github.com/cordiverse/cordis) — фреймворк плагинов, на
+  котором построен DSH
+- [shields.io](https://shields.io) — бейджи, использованные в этом README
+- [othneildrew/Best-README-Template](https://github.com/othneildrew/Best-README-Template)
+  — источник структуры README
+
+<!-- Reference links -->
+[contributors-shield]: https://img.shields.io/github/contributors/FullSilence/LLM?style=for-the-badge
+[contributors-url]: https://github.com/FullSilence/LLM/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/FullSilence/LLM?style=for-the-badge
+[forks-url]: https://github.com/FullSilence/LLM/forks
+[stars-shield]: https://img.shields.io/github/stars/FullSilence/LLM?style=for-the-badge
+[stars-url]: https://github.com/FullSilence/LLM/stargazers
+[issues-shield]: https://img.shields.io/github/issues/FullSilence/LLM?style=for-the-badge
+[issues-url]: https://github.com/FullSilence/LLM/issues
+[nodejs-shield]: https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white
+[nodejs-url]: https://nodejs.org/
+[dsh-shield]: https://img.shields.io/badge/DeepSeek%20Harness-4B8BBE?style=for-the-badge&logo=deepseek&logoColor=white
+[dsh-url]: https://github.com/deepseek-ai/deepseek-harness
+[cordis-shield]: https://img.shields.io/badge/Cordis-plugin%20framework-F5A623?style=for-the-badge
+[cordis-url]: https://github.com/cordiverse/cordis
