@@ -1,0 +1,39 @@
+{
+  "name": "@local/dsh-version-updater",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-update check for DSH: a button in Settings → General → Version and updates",
+  "type": "module",
+  "engines": {
+    "dsh": ">=0.3.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README_ru.md",
+    "README_zh.md",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

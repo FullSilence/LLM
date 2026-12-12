@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH 版本更新",
+    "description": "在「设置 → 常规 → 版本与更新」中添加「检查」按钮：检查 deepseek-ai/deepseek-harness 的 GitHub 发行版中的最新版本，并可在重启服务的情况下更新。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH version updater",
+    "description": "Adds a Check button to Settings → General → Version and updates: it checks the latest version in the deepseek-ai/deepseek-harness GitHub releases and offers to update to it with a service restart.",
+    "detail": "docs/DETAIL.md"
+  }
+}
