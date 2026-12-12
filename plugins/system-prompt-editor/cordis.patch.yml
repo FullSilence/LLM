@@ -1,0 +1,3 @@
+- insert:
+    - id: system-prompt-editor
+      name: '@local/system-prompt-editor'
