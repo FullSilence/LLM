@@ -1,5 +1,7 @@
 # System Prompt Editor (`@local/system-prompt-editor`)
 
+English | [Русский](README_ru.md) | [中文](README_zh.md)
+
 **Prompts page: view and edit user-defined system-prompt sections.**
 
 Adds your own sections to the assembled system prompt. A **Prompts** entry appears in the navigation list right after **New chat** and opens a page where sections can be added, edited, reordered, disabled and removed. Saving applies changes at the next model step — no restart needed.
