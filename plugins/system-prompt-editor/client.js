@@ -49,6 +49,24 @@ window.__ModuleLoader__.load({
       return tokens === 0 ? 0 : Math.ceil(tokens)
     }
 
+    /** Перетаскивание за грип тянет высоту textarea (минимум как у minHeight). */
+    function startGripDrag(event) {
+      if (event.button !== 0) return
+      event.preventDefault()
+      const host = event.currentTarget.parentElement
+      const ta = host ? host.querySelector('textarea') : null
+      if (!ta) return
+      const startY = event.clientY
+      const startH = ta.offsetHeight
+      const move = function (ev) { ta.style.height = Math.max(96, startH + (ev.clientY - startY)) + 'px' }
+      const stop = function () {
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', stop)
+      }
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', stop)
+    }
+
     /** Ключи полос вставки остаются прежними: их понимает файл секций. */
     const PLACEMENTS = ['head', 'middle', 'tail']
 
@@ -90,7 +108,7 @@ window.__ModuleLoader__.load({
       title: { fontSize: 18, fontWeight: 600, margin: 0 },
       subtitle: { fontSize: 14, fontWeight: 600, margin: 0 },
       hint: { color: C.textSecondary, fontSize: 12, lineHeight: 1.5, margin: 0 },
-      meta: { color: C.textTertiary, fontSize: 11, wordBreak: 'break-all', margin: 0 },
+      meta: { color: C.textSecondary, fontSize: 11, wordBreak: 'break-all', margin: 0 },
       group: { border: '1px solid ' + C.border, borderRadius: 10, padding: '8px 12px', background: C.bg },
       promptRow: { border: '1px solid ' + C.border, borderRadius: 8, padding: '6px 10px', background: C.layer2 },
       promptRowHeavy: { borderLeft: '3px solid ' + C.borderStrong },
@@ -105,22 +123,26 @@ window.__ModuleLoader__.load({
       barTrack: { width: 44, height: 4, borderRadius: 2, background: C.border, overflow: 'hidden', display: 'inline-block' },
       barFill: { display: 'block', height: '100%', background: C.textTertiary },
       barFillHeavy: { display: 'block', height: '100%', background: C.text },
-      chars: { font: '11px/1 ui-monospace, SFMono-Regular, Menlo, monospace', color: C.textTertiary, minWidth: 56, textAlign: 'right' },
+      chars: { font: '11px/1 ui-monospace, SFMono-Regular, Menlo, monospace', color: C.textSecondary, minWidth: 56, textAlign: 'right' },
       charsHeavy: { font: '11px/1 ui-monospace, SFMono-Regular, Menlo, monospace', color: C.textSecondary, minWidth: 56, textAlign: 'right', fontWeight: 600 },
-      tokens: { font: '11px/1 ui-monospace, SFMono-Regular, Menlo, monospace', color: C.textTertiary, minWidth: 48, textAlign: 'right' },
-      colHead: { display: 'flex', alignItems: 'center', gap: 8, padding: '0 0 2px', fontSize: 10, color: C.textTertiary },
+      tokens: { font: '11px/1 ui-monospace, SFMono-Regular, Menlo, monospace', color: C.textSecondary, minWidth: 48, textAlign: 'right' },
+      colHead: { display: 'flex', alignItems: 'center', gap: 8, padding: '0 0 2px', fontSize: 11, color: C.textSecondary },
       colHeadLeft: { flex: '0 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
       colHeadRight: { marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8 },
       colHeadSpacer: { width: 44, flex: '0 0 auto' },
-      colHeadCell: { minWidth: 56, textAlign: 'right', font: '10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace' },
-      tag: { fontSize: 10, color: C.textTertiary, font: '10px/1.4 ui-monospace, monospace' },
+      colHeadCell: { minWidth: 56, textAlign: 'right', font: '11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace' },
+      tag: { fontSize: 11, color: C.textSecondary },
+      // Порядковые номера секций — моноширинный, как цифры веса.
+      order: { font: '11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace', color: C.textSecondary },
       row: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
       label: { color: C.textSecondary, fontSize: 12 },
-      input: { font: 'inherit', color: C.text, background: C.bg, border: '1px solid ' + C.border, borderRadius: 6, padding: '4px 6px', minWidth: 0 },
+      // Фон поля отделён от фона карточки (C.bg) токеном layer-1.
+      input: { font: 'inherit', color: C.text, background: C.layer, border: '1px solid ' + C.border, borderRadius: 6, padding: '4px 6px', minWidth: 0 },
       nameInput: { flex: '1 1 200px' },
-      textarea: { font: '12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace', color: C.text, background: C.bg, border: '1px solid ' + C.border, borderRadius: 6, padding: 10, minHeight: 96, resize: 'vertical', width: '100%', boxSizing: 'border-box' },
+      // Грип ресайза — отдельный хэндл (.spe-grip) в карточке секции; отступ от скроллбара синхронизирует ref на textarea.
+      textarea: { font: '12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace', color: C.text, background: C.layer, border: '1px solid ' + C.border, borderRadius: 6, padding: 10, minHeight: 96, resize: 'vertical', width: '100%', boxSizing: 'border-box' },
       button: { font: 'inherit', cursor: 'pointer', color: C.text, background: C.bg, border: '1px solid ' + C.borderStrong, borderRadius: 6, padding: '5px 12px' },
-      primary: { font: 'inherit', fontWeight: 600, cursor: 'pointer', color: C.text, background: C.layer2, border: '1px solid ' + C.borderStrong, borderRadius: 6, padding: '5px 14px', display: 'inline-flex', alignItems: 'center', gap: 6 },
+      primary: { font: 'inherit', fontWeight: 700, cursor: 'pointer', color: C.text, background: C.layer3, border: '1px solid ' + C.borderStrong, borderRadius: 6, padding: '5px 14px', display: 'inline-flex', alignItems: 'center', gap: 6 },
       primaryActive: { font: 'inherit', fontWeight: 700, cursor: 'pointer', color: C.text, background: C.layer3, border: '1px solid ' + C.textSecondary, borderRadius: 6, padding: '5px 14px', display: 'inline-flex', alignItems: 'center', gap: 6 },
       dot: { width: 7, height: 7, borderRadius: '50%', display: 'inline-block', flex: '0 0 auto' },
       seg: { display: 'inline-flex', border: '1px solid ' + C.border, borderRadius: 6, overflow: 'hidden' },
@@ -695,6 +717,7 @@ window.__ModuleLoader__.load({
           return h('button', {
             key: option.key,
             type: 'button',
+            className: 'spe-segbtn',
             style: on ? ui.segBtnOn : ui.segBtn,
             'aria-pressed': on,
             onClick: function () { patch(index, { placement: option.key }) },
@@ -705,55 +728,87 @@ window.__ModuleLoader__.load({
           key: 'own:' + String(index),
           style: Object.assign({}, ui.group, heavy ? { borderLeft: '3px solid ' + C.borderStrong } : null, isEmpty ? { opacity: 0.7 } : null),
         },
-          h('div', { style: ui.row },
-            h('input', {
-              style: Object.assign({}, ui.input, ui.nameInput),
-              value: entry.name || '',
-              placeholder: t('nameExample'),
-              'aria-label': t('name'),
-              onChange: function (event) { patch(index, { name: event.target.value }) },
-            }),
-            h('span', { style: ui.label }, t('position')),
-            h('span', { style: ui.seg, role: 'group', 'aria-label': t('position') }, segButtons),
-            h('label', { style: Object.assign({}, ui.label, { display: 'flex', alignItems: 'center', gap: 5 }) },
+          // Вертикальный зазор между строкой управления и полем текста в карточке секции.
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, position: 'relative' } },
+            h('div', { style: ui.row },
               h('input', {
-                type: 'checkbox',
-                checked: entry.enabled !== false,
-                onChange: function (event) { patch(index, { enabled: event.target.checked }) },
+                style: Object.assign({}, ui.input, ui.nameInput),
+                value: entry.name || '',
+                placeholder: t('nameExample'),
+                'aria-label': t('name'),
+                onChange: function (event) { patch(index, { name: event.target.value }) },
               }),
-              t('enabled'),
+              h('span', { style: ui.label }, t('position')),
+              h('span', { style: ui.seg, role: 'group', 'aria-label': t('position') }, segButtons),
+              h('label', { style: Object.assign({}, ui.label, { display: 'flex', alignItems: 'center', gap: 5 }) },
+                h('input', {
+                  type: 'checkbox',
+                  style: { accentColor: C.textSecondary },
+                  checked: entry.enabled !== false,
+                  onChange: function (event) { patch(index, { enabled: event.target.checked }) },
+                }),
+                t('enabled'),
+              ),
+              h('button', {
+                type: 'button',
+                className: 'spe-icon',
+                style: index === 0 ? ui.iconBtnDisabled : ui.iconBtn,
+                title: t('up'),
+                'aria-label': t('up'),
+                disabled: index === 0,
+                onClick: function () { moveSection(index, -1) },
+              }, h(IconUp, {})),
+              h('button', {
+                type: 'button',
+                className: 'spe-icon',
+                style: index === rows.length - 1 ? ui.iconBtnDisabled : ui.iconBtn,
+                title: t('down'),
+                'aria-label': t('down'),
+                disabled: index === rows.length - 1,
+                onClick: function () { moveSection(index, 1) },
+              }, h(IconDown, {})),
+              h('button', {
+                type: 'button',
+                className: 'spe-icon',
+                style: ui.iconBtn,
+                title: t('remove'),
+                'aria-label': t('remove'),
+                onClick: function () { removeSection(index) },
+              }, h(IconRemove, {})),
+              h(Weight, { chars: chars, tokens: estimateTokens(entry.text), max: ownMax, ctx: ctx, t: t, title: (isEmpty ? t('emptyHint') : heavy ? t('heavyHint') : '') }),
             ),
-            h('button', {
-              type: 'button',
-              style: index === 0 ? ui.iconBtnDisabled : ui.iconBtn,
-              title: t('up'),
-              'aria-label': t('up'),
-              disabled: index === 0,
-              onClick: function () { moveSection(index, -1) },
-            }, h(IconUp, {})),
-            h('button', {
-              type: 'button',
-              style: index === rows.length - 1 ? ui.iconBtnDisabled : ui.iconBtn,
-              title: t('down'),
-              'aria-label': t('down'),
-              disabled: index === rows.length - 1,
-              onClick: function () { moveSection(index, 1) },
-            }, h(IconDown, {})),
-            h('button', {
-              type: 'button',
-              style: ui.iconBtn,
-              title: t('remove'),
-              'aria-label': t('remove'),
-              onClick: function () { removeSection(index) },
-            }, h(IconRemove, {})),
-            h(Weight, { chars: chars, tokens: estimateTokens(entry.text), max: ownMax, ctx: ctx, t: t, title: (isEmpty ? t('emptyHint') : heavy ? t('heavyHint') : '') }),
+            h('textarea', {
+              className: 'spe-textarea',
+              style: ui.textarea,
+              ref: function (el) {
+                if (!el) return
+                if (el.__speRo) el.__speRo.disconnect()
+                const update = function () {
+                  const sb = Math.max(0, el.offsetWidth - el.clientWidth - 2)
+                  const grip = el.parentElement ? el.parentElement.querySelector('.spe-grip') : null
+                  if (grip) grip.style.right = (2 + sb) + 'px'
+                }
+                update()
+                el.__speRo = new ResizeObserver(update)
+                el.__speRo.observe(el)
+              },
+              value: entry.text || '',
+              'aria-label': t('text'),
+              onChange: function (event) { patch(index, { text: event.target.value }) },
+            }),
+            // Грип-хэндл 12×12: видимый треугольник 9×9 в правом нижнем углу, запас 3px с лева/сверху под захват; отступ от скроллбара задаёт ref.
+            h('div', {
+              className: 'spe-grip',
+              style: {
+                position: 'absolute', right: 2, bottom: 2, width: 12, height: 12, cursor: 'ns-resize',
+                backgroundImage: 'linear-gradient(to bottom right, var(--dsw-alias-bg-layer-1, rgba(127,127,127,0.06)) 50%, transparent 50%), repeating-linear-gradient(135deg, transparent 0 1.25px, var(--dsw-alias-label-secondary, #6e7781) 1.25px 2.25px)',
+                backgroundSize: '9px 9px, 9px 9px',
+                backgroundPosition: 'right 0 bottom 0, right 0 bottom 0',
+                backgroundRepeat: 'no-repeat, no-repeat',
+              },
+              onPointerDown: startGripDrag,
+            }),
           ),
-          h('textarea', {
-            style: ui.textarea,
-            value: entry.text || '',
-            'aria-label': t('text'),
-            onChange: function (event) { patch(index, { text: event.target.value }) },
-          }),
         )
       })
 
@@ -799,7 +854,7 @@ window.__ModuleLoader__.load({
                 style: Object.assign({}, ui.promptRow, heavy ? ui.promptRowHeavy : null, isEmpty ? ui.promptRowEmpty : null),
               },
                 h('summary', { style: ui.summary },
-                  h('code', { style: ui.tag }, String(item.order)),
+                  h('code', { style: ui.order }, String(item.order)),
                   h('span', { style: Object.assign({}, ui.summaryName, heavy ? ui.summaryNameHeavy : null, isEmpty ? ui.summaryNameEmpty : null), title: item.name }, shortName),
                   item.complete ? h('span', { style: ui.tag }, t('complete')) : null,
                   isEmpty ? h('span', { style: ui.tag, title: t('emptyHint') }, t('emptySection')) : null,
@@ -812,12 +867,23 @@ window.__ModuleLoader__.load({
         )
       })
 
+      // Hover/focus-подсветка кнопок: фоны заданы инлайн-стилями и перебивают
+      // классы, поэтому правила с !important.
+      const SPE_CSS = '.spe-btn:hover{background:var(--dsw-alias-bg-layer-1,rgba(127,127,127,0.06))!important}.spe-primary:hover{background:var(--dsw-alias-bg-layer-3,rgba(127,127,127,0.22))!important}.spe-icon:not(:disabled):hover{background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,0.14))!important}.spe-segbtn:hover{background:var(--dsw-alias-bg-layer-1,rgba(127,127,127,0.06))!important}.spe-btn:focus-visible,.spe-primary:focus-visible,.spe-icon:focus-visible,.spe-segbtn:focus-visible{outline:2px solid var(--dsw-alias-border-l3,rgba(127,127,127,0.45));outline-offset:1px}.spe-textarea::-webkit-resizer{background:transparent}'
+
+      // Части мета-строки снимка промпта — без разделителя « · », пустые отбрасываем.
+      const promptMetaParts = []
+      if (prompt && prompt.capturedAt) promptMetaParts.push(t('capturedAt') + ': ' + formatTime(prompt.capturedAt))
+      if (prompt && prompt.scope) promptMetaParts.push(t('scope') + ': ' + prompt.scope)
+
       return h('div', { style: ui.page },
         h('div', { style: ui.column },
+          h('style', { key: 'spe-style' }, SPE_CSS),
           h('div', { style: ui.headerRow },
             h('h1', { style: ui.title }, t('title')),
             h('button', {
               type: 'button',
+              className: 'spe-btn',
               style: ui.button,
               disabled: phase === 'loading',
               onClick: function () { setTick(function (value) { return value + 1 }) },
@@ -835,10 +901,11 @@ window.__ModuleLoader__.load({
               h(Weight, { chars: totalChars, tokens: totalTokens, max: totalChars, ctx: ctx, t: t }),
             ),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-              h('p', { style: ui.meta },
-                (prompt && prompt.capturedAt ? t('capturedAt') + ': ' + formatTime(prompt.capturedAt) : '')
-                  + (prompt && prompt.scope ? ' · ' + t('scope') + ': ' + prompt.scope : ''),
-              ),
+              promptMetaParts.length
+                ? h('div', { style: Object.assign({}, ui.meta, { display: 'flex', gap: 12 }) },
+                    promptMetaParts.map(function (part) { return h('span', null, part) }),
+                  )
+                : null,
               h('p', { style: ui.hint }, t('promptHint')),
               capturedSections.length === 0
                 ? h('div', { style: ui.hint }, t('promptEmpty'))
@@ -852,6 +919,7 @@ window.__ModuleLoader__.load({
           h('div', { style: ui.headerRow },
             h('button', {
               type: 'button',
+              className: 'spe-primary',
               style: dirty ? ui.primaryActive : ui.primary,
               onClick: save,
               disabled: phase === 'saving',
@@ -860,11 +928,12 @@ window.__ModuleLoader__.load({
               dirty ? h('span', { style: Object.assign({}, ui.dot, { background: C.warn }), 'aria-hidden': true }) : null,
               t('save'),
             ),
-            h('button', { type: 'button', style: ui.button, onClick: addSection }, t('add')),
+            h('button', { type: 'button', className: 'spe-btn', style: ui.button, onClick: addSection }, t('add')),
             message ? h('span', { style: ui.status, role: 'status' }, message) : null,
           ),
-          h('p', { style: ui.meta },
-            t('count') + ': ' + rows.length + ' · ' + t('enabledCount') + ': ' + enabledCount,
+          h('div', { style: Object.assign({}, ui.meta, { display: 'flex', gap: 12 }) },
+            h('span', null, t('count') + ': ' + rows.length),
+            h('span', null, t('enabledCount') + ': ' + enabledCount),
           ),
           editableCards.length === 0
             ? h('div', { style: ui.hint }, t('empty'))
